@@ -173,13 +173,13 @@ func BuildDeployment(server *satisfactoryv1alpha1.SatisfactoryServer, configHash
 				RunAsGroup: &runAs,
 			},
 			VolumeMounts: []corev1.VolumeMount{
-				{Name: "data", MountPath: mountPath},
+				{Name: VolumeData, MountPath: mountPath},
 			},
 		},
 	}
 	volumes := []corev1.Volume{
 		{
-			Name: "data",
+			Name: VolumeData,
 			VolumeSource: corev1.VolumeSource{
 				PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
 					ClaimName: pvcName(server),
@@ -199,7 +199,7 @@ func BuildDeployment(server *satisfactoryv1alpha1.SatisfactoryServer, configHash
 		podSpec.Containers = append(podSpec.Containers, serverManagerSidecar(server, secretName))
 		if server.Spec.Backup.Enabled {
 			podSpec.Volumes = append(podSpec.Volumes, corev1.Volume{
-				Name: "backups",
+				Name: VolumeBackups,
 				VolumeSource: corev1.VolumeSource{
 					PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
 						ClaimName: backupPVCName(server),

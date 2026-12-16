@@ -54,10 +54,10 @@ func DeriveManagerNames(server *satisfactoryv1alpha1.SatisfactoryServer) Manager
 
 func managerLabels(server *satisfactoryv1alpha1.SatisfactoryServer) map[string]string {
 	return map[string]string{
-		"app.kubernetes.io/name":       "satisfactory-server",
-		"app.kubernetes.io/instance":   server.Name,
-		"app.kubernetes.io/managed-by": "satisfactory-operator",
-		"app.kubernetes.io/component":  ComponentServerManagerGW,
+		labelAppName:      appName,
+		labelAppInstance:  server.Name,
+		labelAppManagedBy: managedBy,
+		labelAppComponent: ComponentServerManagerGW,
 	}
 }
 
@@ -114,7 +114,7 @@ func BuildManagerGateway(server *satisfactoryv1alpha1.SatisfactoryServer, tlsSec
 	}
 	listener := gatewayv1.Listener{
 		Name:          gatewayv1.SectionName(ListenerServerManagerHTTPS),
-		Port:          gatewayv1.PortNumber(config.ServerManagerHTTPSPort(server.Spec)),
+		Port:          config.ServerManagerHTTPSPort(server.Spec),
 		Protocol:      gatewayv1.HTTPSProtocolType,
 		AllowedRoutes: sameNS,
 		TLS: &gatewayv1.ListenerTLSConfig{
@@ -175,7 +175,7 @@ func BuildManagerHTTPRoute(server *satisfactoryv1alpha1.SatisfactoryServer) *gat
 					BackendRef: gatewayv1.BackendRef{
 						BackendObjectReference: gatewayv1.BackendObjectReference{
 							Name: gatewayv1.ObjectName(server.Name),
-							Port: ptr.To(gatewayv1.PortNumber(port)),
+							Port: ptr.To(port),
 						},
 					},
 				}},

@@ -29,15 +29,15 @@ import (
 // ServerSettings is non-secret config mirrored into a ConfigMap for observability
 // and used to hash pod roll annotations. Passwords are never stored here.
 type ServerSettings struct {
-	ServerName    string
-	MaxPlayers    int32
-	GamePort      int32
-	ReliablePort  int32
-	SkipUpdate    bool
-	SteamBeta     bool
-	PUID          int64
-	PGID          int64
-	Image         string
+	ServerName   string
+	MaxPlayers   int32
+	GamePort     int32
+	ReliablePort int32
+	SkipUpdate   bool
+	SteamBeta    bool
+	PUID         int64
+	PGID         int64
+	Image        string
 }
 
 // SettingsFromSpec builds settings from the CR.

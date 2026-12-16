@@ -26,12 +26,18 @@ const (
 
 	ManagedBy            = "satisfactory-operator"
 	ComponentGame        = "game-server"
+	AppName              = "satisfactory-server"
+	VolumeData           = "data"
+	VolumeBackups        = "backups"
+	verbGet              = "get"
+	verbPatch            = "patch"
+	verbUpdate           = "update"
 	AnnotationConfigHash = "satisfactory.dataknife.ai/config-hash"
 )
 
 func labelsFor(server *satisfactoryv1alpha1.SatisfactoryServer) map[string]string {
 	return map[string]string{
-		LabelAppName:      "satisfactory-server",
+		LabelAppName:      AppName,
 		LabelAppInstance:  server.Name,
 		LabelAppManagedBy: ManagedBy,
 		LabelAppComponent: ComponentGame,

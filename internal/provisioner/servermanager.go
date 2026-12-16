@@ -57,7 +57,7 @@ func ServerManagerRoleNameFor(server *satisfactoryv1alpha1.SatisfactoryServer) s
 
 func serverManagerLabels(server *satisfactoryv1alpha1.SatisfactoryServer) map[string]string {
 	return map[string]string{
-		LabelAppName:      "satisfactory-server",
+		LabelAppName:      AppName,
 		LabelAppInstance:  server.Name,
 		LabelAppManagedBy: ManagedBy,
 		LabelAppComponent: ComponentServerManager,
@@ -88,25 +88,25 @@ func BuildServerManagerRole(server *satisfactoryv1alpha1.SatisfactoryServer, sec
 				APIGroups:     []string{"apps"},
 				Resources:     []string{"deployments"},
 				ResourceNames: []string{deploymentName(server)},
-				Verbs:         []string{"get", "patch", "update"},
+				Verbs:         []string{verbGet, verbPatch, verbUpdate},
 			},
 			{
 				APIGroups:     []string{satisfactoryv1alpha1.GroupVersion.Group},
 				Resources:     []string{"satisfactoryservers"},
 				ResourceNames: []string{server.Name},
-				Verbs:         []string{"get", "patch", "update"},
+				Verbs:         []string{verbGet, verbPatch, verbUpdate},
 			},
 			{
 				APIGroups:     []string{""},
 				Resources:     []string{"secrets"},
 				ResourceNames: []string{secretName},
-				Verbs:         []string{"get", "patch", "update"},
+				Verbs:         []string{verbGet, verbPatch, verbUpdate},
 			},
 			{
 				APIGroups:     []string{"batch"},
 				Resources:     []string{"cronjobs"},
 				ResourceNames: []string{backupCronJobName(server)},
-				Verbs:         []string{"get"},
+				Verbs:         []string{verbGet},
 			},
 			{
 				APIGroups: []string{"batch"},
@@ -141,7 +141,7 @@ func BuildServerManagerRoleBinding(server *satisfactoryv1alpha1.SatisfactoryServ
 func serverManagerSidecar(server *satisfactoryv1alpha1.SatisfactoryServer, secretName string) corev1.Container {
 	port := config.ServerManagerPort(server.Spec)
 	mounts := []corev1.VolumeMount{
-		{Name: "data", MountPath: serverManagerDataPath},
+		{Name: VolumeData, MountPath: serverManagerDataPath},
 	}
 	env := []corev1.EnvVar{
 		{Name: "SERVER_MANAGER_LISTEN", Value: fmt.Sprintf(":%d", port)},
@@ -168,7 +168,7 @@ func serverManagerSidecar(server *satisfactoryv1alpha1.SatisfactoryServer, secre
 	}
 	if server.Spec.Backup.Enabled {
 		env = append(env, corev1.EnvVar{Name: "SERVER_MANAGER_BACKUPS", Value: serverManagerBackupsPath})
-		mounts = append(mounts, corev1.VolumeMount{Name: "backups", MountPath: serverManagerBackupsPath})
+		mounts = append(mounts, corev1.VolumeMount{Name: VolumeBackups, MountPath: serverManagerBackupsPath})
 	}
 	return corev1.Container{
 		Name:            containerServerManager,

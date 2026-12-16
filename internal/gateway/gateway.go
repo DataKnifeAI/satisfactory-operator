@@ -35,6 +35,15 @@ const (
 	ListenerGameUDP   = "game-udp"
 	ListenerBeaconUDP = "beacon-udp"
 	defaultClassName  = "envoy"
+
+	labelAppName      = "app.kubernetes.io/name"
+	labelAppInstance  = "app.kubernetes.io/instance"
+	labelAppManagedBy = "app.kubernetes.io/managed-by"
+	labelAppComponent = "app.kubernetes.io/component"
+	appName           = "satisfactory-server"
+	managedBy         = "satisfactory-operator"
+	componentEnvoyGW  = "envoy-gateway"
+	componentGame     = "game-server"
 )
 
 // Names holds derived Gateway resource names.
@@ -75,19 +84,19 @@ func className(spec satisfactoryv1alpha1.SatisfactoryServerSpec) string {
 
 func gatewayLabels(server *satisfactoryv1alpha1.SatisfactoryServer) map[string]string {
 	return map[string]string{
-		"app.kubernetes.io/name":       "satisfactory-server",
-		"app.kubernetes.io/instance":   server.Name,
-		"app.kubernetes.io/managed-by": "satisfactory-operator",
-		"app.kubernetes.io/component":  "envoy-gateway",
+		labelAppName:      appName,
+		labelAppInstance:  server.Name,
+		labelAppManagedBy: managedBy,
+		labelAppComponent: componentEnvoyGW,
 	}
 }
 
 func podSelector(server *satisfactoryv1alpha1.SatisfactoryServer) map[string]string {
 	return map[string]string{
-		"app.kubernetes.io/name":       "satisfactory-server",
-		"app.kubernetes.io/instance":   server.Name,
-		"app.kubernetes.io/managed-by": "satisfactory-operator",
-		"app.kubernetes.io/component":  "game-server",
+		labelAppName:      appName,
+		labelAppInstance:  server.Name,
+		labelAppManagedBy: managedBy,
+		labelAppComponent: componentGame,
 	}
 }
 
@@ -173,13 +182,13 @@ func BuildGateway(server *satisfactoryv1alpha1.SatisfactoryServer) *gatewayv1.Ga
 			Listeners: []gatewayv1.Listener{
 				{
 					Name:          gatewayv1.SectionName(ListenerGameUDP),
-					Port:          gatewayv1.PortNumber(config.GamePort(server.Spec)),
+					Port:          config.GamePort(server.Spec),
 					Protocol:      gatewayv1.UDPProtocolType,
 					AllowedRoutes: sameNS,
 				},
 				{
 					Name:          gatewayv1.SectionName(ListenerBeaconUDP),
-					Port:          gatewayv1.PortNumber(config.BeaconPort(server.Spec)),
+					Port:          config.BeaconPort(server.Spec),
 					Protocol:      gatewayv1.UDPProtocolType,
 					AllowedRoutes: sameNS,
 				},
@@ -209,7 +218,7 @@ func BuildUDPRoute(server *satisfactoryv1alpha1.SatisfactoryServer, routeName, l
 				BackendRefs: []gatewayv1.BackendRef{{
 					BackendObjectReference: gatewayv1.BackendObjectReference{
 						Name: gatewayv1.ObjectName(names.EnvoySvc),
-						Port: ptr.To(gatewayv1.PortNumber(port)),
+						Port: ptr.To(port),
 					},
 				}},
 			}},

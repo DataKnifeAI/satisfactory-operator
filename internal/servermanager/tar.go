@@ -28,9 +28,9 @@ import (
 
 func writeTarGz(w io.Writer, root string) error {
 	gz := gzip.NewWriter(w)
-	defer gz.Close()
+	defer func() { _ = gz.Close() }()
 	tw := tar.NewWriter(gz)
-	defer tw.Close()
+	defer func() { _ = tw.Close() }()
 
 	root = filepath.Clean(root)
 	return filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
@@ -66,7 +66,7 @@ func writeTarGz(w io.Writer, root string) error {
 		if err != nil {
 			return err
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		n, err := io.Copy(tw, f)
 		if err != nil {
 			return err
