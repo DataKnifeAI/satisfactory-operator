@@ -45,7 +45,7 @@ func TestValidateSpec(t *testing.T) {
 			name: "serverManager without credentials",
 			spec: satisfactoryv1alpha1.SatisfactoryServerSpec{
 				ServerManager: satisfactoryv1alpha1.ServerManagerConfig{Enabled: true},
-				Gateway:         satisfactoryv1alpha1.GatewayConfig{Enabled: &disabled, Address: "203.0.113.1"},
+				Gateway:       satisfactoryv1alpha1.GatewayConfig{Enabled: &disabled, Address: "203.0.113.1"},
 			},
 			wantErr: true,
 		},

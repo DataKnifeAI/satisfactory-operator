@@ -32,7 +32,7 @@ const ComponentBackup = "backup"
 
 func backupLabels(server *satisfactoryv1alpha1.SatisfactoryServer) map[string]string {
 	return map[string]string{
-		LabelAppName:      "satisfactory-server",
+		LabelAppName:      AppName,
 		LabelAppInstance:  server.Name,
 		LabelAppManagedBy: ManagedBy,
 		LabelAppComponent: ComponentBackup,
@@ -129,14 +129,14 @@ ls -lah /backups/
 									ImagePullPolicy: corev1.PullIfNotPresent,
 									Command:         []string{"sh", "-c", script},
 									VolumeMounts: []corev1.VolumeMount{
-										{Name: "data", MountPath: "/data", ReadOnly: true},
-										{Name: "backups", MountPath: "/backups"},
+										{Name: VolumeData, MountPath: "/data", ReadOnly: true},
+										{Name: VolumeBackups, MountPath: "/backups"},
 									},
 								},
 							},
 							Volumes: []corev1.Volume{
 								{
-									Name: "data",
+									Name: VolumeData,
 									VolumeSource: corev1.VolumeSource{
 										PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
 											ClaimName: pvcName(server),
@@ -145,7 +145,7 @@ ls -lah /backups/
 									},
 								},
 								{
-									Name: "backups",
+									Name: VolumeBackups,
 									VolumeSource: corev1.VolumeSource{
 										PersistentVolumeClaim: &corev1.PersistentVolumeClaimVolumeSource{
 											ClaimName: backupPVCName(server),
